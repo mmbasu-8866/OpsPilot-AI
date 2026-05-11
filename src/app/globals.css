@@ -100,3 +100,18 @@
 .video-overlay {
   @apply fixed inset-0 -z-40 bg-gradient-to-br from-background/80 via-transparent to-background/80 pointer-events-none;
 }
+
+@keyframes neural-flow {
+  0% { transform: translateX(-100%) rotate(var(--tw-rotate)); opacity: 0; }
+  50% { opacity: 0.5; }
+  100% { transform: translateX(200%) rotate(var(--tw-rotate)); opacity: 0; }
+}
+
+.animate-neural-flow {
+  animation: neural-flow linear infinite;
+}
+
+.neural-grid {
+  background-image: radial-gradient(circle at 1px 1px, hsl(var(--primary) / 0.1) 1px, transparent 0);
+  background-size: 40px 40px;
+}
