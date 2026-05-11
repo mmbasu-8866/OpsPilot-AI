@@ -1,3 +1,4 @@
+
 "use client"
 
 import React from 'react';
@@ -38,15 +39,15 @@ import {
 
 export default function DashboardPage() {
   return (
-    <div className="flex min-h-screen bg-transparent overflow-hidden">
+    <div className="flex min-h-svh w-full bg-transparent overflow-hidden">
       <AppSidebar />
-      <SidebarInset className="bg-transparent flex flex-row">
+      <SidebarInset className="bg-transparent flex flex-row w-full overflow-hidden">
         {/* Main Content Scroll Area */}
-        <div className="flex-1 flex flex-col h-screen overflow-hidden">
+        <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
           <header className="flex h-16 shrink-0 items-center justify-between gap-2 px-6 border-b border-border/30 bg-background/30 backdrop-blur-md">
             <h1 className="font-headline text-xl font-semibold">Command Center</h1>
             <div className="flex items-center gap-4">
-              <div className="flex items-center gap-2 text-sm text-muted-foreground">
+              <div className="hidden sm:flex items-center gap-2 text-sm text-muted-foreground">
                 <Clock className="h-4 w-4" />
                 Last sync: Just now
               </div>
@@ -57,9 +58,9 @@ export default function DashboardPage() {
             </div>
           </header>
 
-          <main className="flex-1 overflow-y-auto p-6 space-y-6">
+          <main className="flex-1 overflow-y-auto p-4 md:p-6 space-y-6">
             {/* Metrics Overview */}
-            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               <Card className="glass-card">
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                   <CardTitle className="text-sm font-medium">Health Score</CardTitle>
@@ -108,14 +109,14 @@ export default function DashboardPage() {
               </Card>
             </div>
 
-            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-7">
+            <div className="grid gap-4 lg:grid-cols-7">
               {/* Real-time Anomaly Graph */}
               <Card className="lg:col-span-4 glass-card">
                 <CardHeader>
                   <CardTitle>Infrastructure Load & Anomalies</CardTitle>
                   <CardDescription>Real-time system load vs detected anomalies</CardDescription>
                 </CardHeader>
-                <CardContent className="h-[300px]">
+                <CardContent className="h-[350px]">
                   <ChartContainer config={{
                     load: { label: 'System Load', color: 'hsl(var(--primary))' },
                     anomalies: { label: 'Anomalies', color: 'hsl(var(--accent))' },
@@ -166,7 +167,7 @@ export default function DashboardPage() {
               </Card>
             </div>
 
-            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-7">
+            <div className="grid gap-4 lg:grid-cols-7 pb-6">
                {/* Agent Activity Feed */}
                <Card className="lg:col-span-3 glass-card">
                 <CardHeader>
@@ -208,8 +209,8 @@ export default function DashboardPage() {
           </main>
         </div>
 
-        {/* Right Sidebar CLI Chatbot */}
-        <aside className="w-80 border-l border-border/30 hidden xl:block">
+        {/* Right Sidebar CLI Chatbot - Visible on lg screens and up */}
+        <aside className="w-80 border-l border-border/30 hidden lg:block h-screen shrink-0 overflow-hidden">
           <CLIChatbot />
         </aside>
       </SidebarInset>
