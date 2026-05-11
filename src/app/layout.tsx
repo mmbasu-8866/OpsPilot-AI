@@ -2,7 +2,7 @@ import type {Metadata} from 'next';
 import './globals.css';
 import {SidebarProvider} from '@/components/ui/sidebar';
 import {Toaster} from '@/components/ui/toaster';
-import { BackgroundAnimation } from '@/components/layout/background-animation';
+import { BackgroundVideo } from '@/components/layout/background-video';
 
 export const metadata: Metadata = {
   title: 'OpsPilot AI - Autonomous Cloud Incident Resolution',
@@ -15,7 +15,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="dark">
+    <html lang="en">
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
@@ -24,7 +24,7 @@ export default function RootLayout({
         <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@400;500;600&display=swap" rel="stylesheet" />
       </head>
       <body className="font-body antialiased bg-background text-foreground relative min-h-screen">
-        <BackgroundAnimation />
+        <BackgroundVideo />
         <SidebarProvider>
           {children}
           <Toaster />

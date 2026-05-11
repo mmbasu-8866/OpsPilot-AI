@@ -5,6 +5,7 @@ import { AppSidebar } from '@/components/layout/app-sidebar';
 import { SidebarInset } from '@/components/ui/sidebar';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+import { ThemeToggle } from '@/components/layout/theme-toggle';
 import { 
   Activity, 
   TrendingUp, 
@@ -37,16 +38,17 @@ import {
 
 export default function DashboardPage() {
   return (
-    <div className="flex min-h-screen">
+    <div className="flex min-h-screen bg-transparent">
       <AppSidebar />
-      <SidebarInset className="bg-background">
-        <header className="flex h-16 shrink-0 items-center justify-between gap-2 px-6 border-b border-border/50">
+      <SidebarInset className="bg-transparent">
+        <header className="flex h-16 shrink-0 items-center justify-between gap-2 px-6 border-b border-border/30 bg-background/30 backdrop-blur-md">
           <h1 className="font-headline text-xl font-semibold">Command Center</h1>
           <div className="flex items-center gap-4">
             <div className="flex items-center gap-2 text-sm text-muted-foreground">
               <Clock className="h-4 w-4" />
               Last sync: Just now
             </div>
+            <ThemeToggle />
             <Badge variant="outline" className="border-accent/30 bg-accent/10 text-accent">
               Live Feed Active
             </Badge>
@@ -64,7 +66,7 @@ export default function DashboardPage() {
               <CardContent>
                 <div className="text-2xl font-bold">{systemMetrics.healthScore}%</div>
                 <p className="text-xs text-muted-foreground">+2.1% from last hour</p>
-                <div className="mt-4 h-1.5 w-full bg-muted rounded-full overflow-hidden">
+                <div className="mt-4 h-1.5 w-full bg-muted/30 rounded-full overflow-hidden">
                   <div 
                     className="h-full bg-accent cyber-glow-accent transition-all duration-500" 
                     style={{ width: `${systemMetrics.healthScore}%` }} 
@@ -106,7 +108,7 @@ export default function DashboardPage() {
 
           <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-7">
             {/* Real-time Anomaly Graph */}
-            <Card className="lg:col-span-4 glass-card border-white/5">
+            <Card className="lg:col-span-4 glass-card">
               <CardHeader>
                 <CardTitle>Infrastructure Load & Anomalies</CardTitle>
                 <CardDescription>Real-time system load vs detected anomalies</CardDescription>
@@ -123,7 +125,7 @@ export default function DashboardPage() {
                         <stop offset="95%" stopColor="hsl(var(--primary))" stopOpacity={0}/>
                       </linearGradient>
                     </defs>
-                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="hsl(var(--border))" />
+                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="hsl(var(--border) / 0.3)" />
                     <XAxis dataKey="time" stroke="hsl(var(--muted-foreground))" fontSize={12} tickLine={false} axisLine={false} />
                     <YAxis stroke="hsl(var(--muted-foreground))" fontSize={12} tickLine={false} axisLine={false} />
                     <ChartTooltip content={<ChartTooltipContent />} />
@@ -135,14 +137,14 @@ export default function DashboardPage() {
             </Card>
 
             {/* Active Incidents */}
-            <Card className="lg:col-span-3 glass-card border-white/5">
+            <Card className="lg:col-span-3 glass-card">
               <CardHeader>
                 <CardTitle>Critical Incidents</CardTitle>
                 <CardDescription>Currently active high-severity events</CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
                 {activeIncidents.map((incident) => (
-                  <div key={incident.id} className="flex items-center justify-between p-3 rounded-lg bg-muted/20 border border-white/5 group hover:bg-muted/40 transition-colors cursor-pointer">
+                  <div key={incident.id} className="flex items-center justify-between p-3 rounded-lg bg-background/10 border border-white/5 group hover:bg-background/20 transition-colors cursor-pointer">
                     <div className="flex items-start gap-3">
                       <div className={`mt-1 h-2 w-2 rounded-full animate-pulse-glow ${
                         incident.severity === 'CRITICAL' ? 'bg-destructive' : 'bg-orange-500'
@@ -153,7 +155,7 @@ export default function DashboardPage() {
                       </div>
                     </div>
                     <div className="flex items-center gap-2">
-                      <Badge variant="outline" className="text-[10px] py-0">{incident.status}</Badge>
+                      <Badge variant="outline" className="text-[10px] py-0 bg-background/50">{incident.status}</Badge>
                       <ArrowUpRight className="h-4 w-4 text-muted-foreground group-hover:text-primary transition-colors" />
                     </div>
                   </div>
@@ -164,7 +166,7 @@ export default function DashboardPage() {
 
           <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-7">
              {/* Agent Activity Feed */}
-             <Card className="lg:col-span-3 glass-card border-white/5">
+             <Card className="lg:col-span-3 glass-card">
               <CardHeader>
                 <CardTitle>AI Agent Console</CardTitle>
                 <CardDescription>Live multi-agent coordination stream</CardDescription>
@@ -172,9 +174,9 @@ export default function DashboardPage() {
               <CardContent className="space-y-4">
                 {agentActivities.map((activity, i) => (
                   <div key={i} className="flex gap-4 relative">
-                    {i !== agentActivities.length - 1 && <div className="absolute left-[11px] top-6 w-[1px] h-[calc(100%-8px)] bg-border" />}
+                    {i !== agentActivities.length - 1 && <div className="absolute left-[11px] top-6 w-[1px] h-[calc(100%-8px)] bg-border/50" />}
                     <div className={`h-6 w-6 rounded-full flex items-center justify-center z-10 ${
-                      activity.status === 'in-progress' ? 'bg-primary/20 animate-pulse' : 'bg-muted'
+                      activity.status === 'in-progress' ? 'bg-primary/20 animate-pulse' : 'bg-muted/50'
                     }`}>
                       <Bot className={`h-3 w-3 ${activity.status === 'in-progress' ? 'text-primary' : 'text-muted-foreground'}`} />
                     </div>
@@ -190,7 +192,7 @@ export default function DashboardPage() {
               </CardContent>
             </Card>
 
-            <Card className="lg:col-span-4 glass-card border-white/5 flex flex-col justify-center items-center p-8 bg-gradient-to-br from-card to-primary/5">
+            <Card className="lg:col-span-4 glass-card flex flex-col justify-center items-center p-8 bg-gradient-to-br from-card/40 to-primary/5">
               <Zap className="h-12 w-12 text-primary mb-4 cyber-glow" />
               <h3 className="text-xl font-headline font-bold mb-2">Auto-Pilot Mode</h3>
               <p className="text-center text-muted-foreground text-sm max-w-sm mb-6">

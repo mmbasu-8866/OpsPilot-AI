@@ -4,7 +4,38 @@
 
 @layer base {
   :root {
-    /* OpsPilot AI Dark Cyber Palette */
+    --background: 0 0% 100%;
+    --foreground: 240 10% 3.9%;
+    --card: 0 0% 100%;
+    --card-foreground: 240 10% 3.9%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 240 10% 3.9%;
+    --primary: 248 100% 66%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 240 4.8% 95.9%;
+    --secondary-foreground: 240 5.9% 10%;
+    --muted: 240 4.8% 95.9%;
+    --muted-foreground: 240 3.8% 46.1%;
+    --accent: 182 100% 40%;
+    --accent-foreground: 240 5.9% 10%;
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 240 5.9% 90%;
+    --input: 240 5.9% 90%;
+    --ring: 248 100% 66%;
+    --radius: 0.75rem;
+
+    --sidebar-background: 0 0% 98%;
+    --sidebar-foreground: 240 5.3% 26.1%;
+    --sidebar-primary: 248 100% 66%;
+    --sidebar-primary-foreground: 0 0% 98%;
+    --sidebar-accent: 240 4.8% 95.9%;
+    --sidebar-accent-foreground: 240 5.9% 10%;
+    --sidebar-border: 220 13% 91%;
+    --sidebar-ring: 248 100% 66%;
+  }
+
+  .dark {
     --background: 240 10% 7%;
     --foreground: 210 20% 98%;
     --card: 240 10% 9%;
@@ -24,13 +55,6 @@
     --border: 240 10% 15%;
     --input: 240 10% 15%;
     --ring: 248 100% 66%;
-    --radius: 0.75rem;
-
-    --chart-1: 248 100% 66%;
-    --chart-2: 182 100% 71%;
-    --chart-3: 280 100% 70%;
-    --chart-4: 320 100% 65%;
-    --chart-5: 45 100% 60%;
 
     --sidebar-background: 240 10% 5%;
     --sidebar-foreground: 210 20% 98%;
@@ -48,12 +72,16 @@
     @apply border-border;
   }
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-foreground transition-colors duration-300;
   }
 }
 
 .glass-card {
-  @apply bg-card/60 backdrop-blur-md border border-white/5;
+  @apply bg-card/40 backdrop-blur-xl border border-white/10 dark:border-white/5 shadow-xl;
+}
+
+.transparent-panel {
+  @apply bg-background/30 backdrop-blur-md border-r border-border/50;
 }
 
 .cyber-glow {
@@ -64,19 +92,10 @@
   box-shadow: 0 0 15px -3px hsl(var(--accent) / 0.5);
 }
 
-.neural-grid {
-  background-image: radial-gradient(circle, hsl(var(--primary) / 0.15) 1px, transparent 1px);
-  background-size: 40px 40px;
+.video-background {
+  @apply fixed inset-0 -z-50 w-full h-full object-cover opacity-40 dark:opacity-20 pointer-events-none;
 }
 
-@keyframes neural-flow {
-  0% { transform: translate(0, 0) scale(1); opacity: 0; }
-  20% { opacity: 0.5; }
-  50% { transform: translate(100px, 50px) scale(1.2); opacity: 0.8; }
-  80% { opacity: 0.5; }
-  100% { transform: translate(200px, 100px) scale(1); opacity: 0; }
-}
-
-.animate-neural-flow {
-  animation: neural-flow linear infinite;
+.video-overlay {
+  @apply fixed inset-0 -z-40 bg-gradient-to-br from-background/80 via-transparent to-background/80 pointer-events-none;
 }
