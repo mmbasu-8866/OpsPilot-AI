@@ -1,11 +1,12 @@
 "use client"
 
 import React, { useState, useEffect, useRef } from 'react';
-import { Terminal, Send, ChevronRight, Square, Play } from 'lucide-react';
+import { Terminal, Send, ChevronRight } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Button } from '@/components/ui/button';
+import { opsAgentChat } from '@/ai/flows/ops-agent-chat';
 
 interface LogEntry {
   type: 'input' | 'output' | 'system';
@@ -15,6 +16,7 @@ interface LogEntry {
 
 export function CLIChatbot() {
   const [input, setInput] = useState('');
+  const [isLoading, setIsLoading] = useState(false);
   const [history, setHistory] = useState<LogEntry[]>([
     { type: 'system', content: 'OpsPilot CLI v1.0.4 initialized.', timestamp: new Date() },
     { type: 'system', content: 'Connected to Agent Mesh. Ready for commands.', timestamp: new Date() },
@@ -27,36 +29,29 @@ export function CLIChatbot() {
     }
   }, [history]);
 
-  const handleCommand = (e: React.FormEvent) => {
+  const handleCommand = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!input.trim()) return;
+    if (!input.trim() || isLoading) return;
 
     const userCommand = input.trim();
     setHistory(prev => [...prev, { type: 'input', content: userCommand, timestamp: new Date() }]);
     setInput('');
+    setIsLoading(true);
 
-    // Mock CLI responses
-    setTimeout(() => {
-      let response = "";
-      const cmd = userCommand.toLowerCase();
+    if (userCommand.toLowerCase() === 'clear') {
+      setHistory([]);
+      setIsLoading(false);
+      return;
+    }
 
-      if (cmd.includes('status')) {
-        response = "SYSTEM_STATUS: Operational. 4 Agents active. 0 critical errors.";
-      } else if (cmd.includes('logs')) {
-        response = "LOG_STREAM: Streaming last 5 entries from api-gateway...";
-      } else if (cmd.includes('fix')) {
-        response = "RESOLVER: Identifying potential fixes for recent anomalies...";
-      } else if (cmd.includes('help')) {
-        response = "AVAILABLE_COMMANDS: status, logs, fix, clear, analyze <id>, health";
-      } else if (cmd === 'clear') {
-        setHistory([]);
-        return;
-      } else {
-        response = `COMMAND_ERROR: Unknown command '${userCommand}'. Type 'help' for options.`;
-      }
-
-      setHistory(prev => [...prev, { type: 'output', content: response, timestamp: new Date() }]);
-    }, 500);
+    try {
+      const response = await opsAgentChat({ message: userCommand });
+      setHistory(prev => [...prev, { type: 'output', content: response.response, timestamp: new Date() }]);
+    } catch (error) {
+      setHistory(prev => [...prev, { type: 'output', content: 'COMMAND_ERROR: Connection to AI mesh lost. Please retry.', timestamp: new Date() }]);
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
@@ -86,13 +81,21 @@ export function CLIChatbot() {
                   </span>
                 )}
                 {entry.type === 'output' && (
-                  <span className="text-foreground/90">{entry.content}</span>
+                  <span className="text-foreground/90 whitespace-pre-wrap">{entry.content}</span>
                 )}
                 {entry.type === 'system' && (
                   <span className="text-accent italic">{entry.content}</span>
                 )}
               </div>
             ))}
+            {isLoading && (
+              <div className="flex gap-2 animate-pulse">
+                <span className="text-muted-foreground opacity-50">
+                  [{new Date().toLocaleTimeString([], { hour12: false })}]
+                </span>
+                <span className="text-primary italic">Processing command...</span>
+              </div>
+            )}
             <div ref={scrollRef} />
           </div>
         </ScrollArea>
@@ -103,11 +106,12 @@ export function CLIChatbot() {
             <Input 
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              placeholder="Enter command..."
+              placeholder={isLoading ? "Agent thinking..." : "Enter command..."}
               className="flex-1 bg-transparent border-none focus-visible:ring-0 h-8 font-code text-xs p-0 placeholder:text-muted-foreground/30"
+              disabled={isLoading}
               autoFocus
             />
-            <Button type="submit" size="icon" variant="ghost" className="h-6 w-6 text-primary hover:bg-primary/10">
+            <Button type="submit" size="icon" variant="ghost" className="h-6 w-6 text-primary hover:bg-primary/10" disabled={isLoading}>
               <Send className="h-3 w-3" />
             </Button>
           </form>
