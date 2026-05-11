@@ -1,3 +1,4 @@
+
 "use client"
 
 import React, { useState } from 'react';
@@ -11,18 +12,24 @@ import {
   Clock, 
   Terminal, 
   Cpu, 
-  ChevronRight,
   ShieldCheck,
   Zap,
-  PlayCircle
+  PlayCircle,
+  Volume2,
+  Loader2,
+  Sparkles
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { activeIncidents } from '@/lib/mock-data';
+import { generateIncidentBriefing } from '@/ai/flows/incident-briefing-tts';
+import { useToast } from '@/hooks/use-toast';
 
 export default function IncidentAnalysisPage() {
   const { id } = useParams();
+  const { toast } = useToast();
   const incident = activeIncidents.find(inc => inc.id === id) || activeIncidents[0];
-  const [activeStep, setActiveStep] = useState(2);
+  const [audioUrl, setAudioUrl] = useState<string | null>(null);
+  const [isGeneratingBriefing, setIsGeneratingBriefing] = useState(false);
 
   const analysisSteps = [
     { title: 'Log Ingestion', status: 'completed', desc: 'Analyzed 12,402 logs from cluster-prod.' },
@@ -31,11 +38,36 @@ export default function IncidentAnalysisPage() {
     { title: 'Recovery Generation', status: 'pending', desc: 'Preparing rollback steps for auth-svc deployment.' }
   ];
 
+  const handleListenBriefing = async () => {
+    if (audioUrl) return;
+    
+    setIsGeneratingBriefing(true);
+    try {
+      const result = await generateIncidentBriefing({ 
+        text: `Incident ${incident.id}: ${incident.title}. Severity: ${incident.severity}. Current status is ${incident.status}. The AI has detected a cascading failure in the Redis cluster.` 
+      });
+      setAudioUrl(result.audioDataUri);
+      toast({
+        title: "Briefing Ready",
+        description: "Gemini has prepared your audio briefing.",
+      });
+    } catch (error) {
+      console.error(error);
+      toast({
+        title: "Error",
+        description: "Failed to generate voice briefing.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsGeneratingBriefing(false);
+    }
+  };
+
   return (
     <div className="flex min-h-screen">
       <AppSidebar />
-      <SidebarInset className="bg-background">
-        <header className="flex h-16 shrink-0 items-center justify-between gap-2 px-6 border-b border-border/50">
+      <SidebarInset className="bg-transparent">
+        <header className="flex h-16 shrink-0 items-center justify-between gap-2 px-6 border-b border-border/30 bg-background/20 backdrop-blur-md">
           <div className="flex items-center gap-4">
              <div className={`h-8 w-8 rounded-lg flex items-center justify-center ${
                incident.severity === 'CRITICAL' ? 'bg-destructive/10 text-destructive' : 'bg-orange-500/10 text-orange-500'
@@ -44,18 +76,51 @@ export default function IncidentAnalysisPage() {
              </div>
              <div className="flex flex-col">
                 <h1 className="font-headline text-lg font-semibold">{incident.title}</h1>
-                <span className="text-xs text-muted-foreground uppercase tracking-widest">{id}</span>
+                <div className="flex items-center gap-2">
+                  <span className="text-xs text-muted-foreground uppercase tracking-widest">{id}</span>
+                  <Badge variant="outline" className="text-[10px] py-0 h-4 border-primary/30 text-primary flex items-center gap-1">
+                    <Sparkles className="h-2 w-2" /> Powered by Gemini
+                  </Badge>
+                </div>
              </div>
           </div>
           <div className="flex items-center gap-2">
-             <Button variant="outline" size="sm">Download Report</Button>
+             <Button 
+               variant="outline" 
+               size="sm" 
+               className="border-primary/20 hover:bg-primary/5"
+               disabled={isGeneratingBriefing}
+               onClick={handleListenBriefing}
+             >
+               {isGeneratingBriefing ? (
+                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+               ) : (
+                 <Volume2 className="mr-2 h-4 w-4" />
+               )}
+               {audioUrl ? "Briefing Ready" : "Gemini Audio Brief"}
+             </Button>
              <Button size="sm" className="bg-primary hover:bg-primary/90 cyber-glow">Deploy Fix</Button>
           </div>
         </header>
 
-        <main className="p-6 grid gap-6 lg:grid-cols-3">
-          {/* Analysis Progress */}
+        <main className="p-6 grid gap-6 lg:grid-cols-3 overflow-y-auto h-[calc(100vh-64px)]">
           <div className="lg:col-span-2 space-y-6">
+            {audioUrl && (
+              <Card className="glass-card border-accent/20">
+                <CardHeader className="py-3">
+                  <CardTitle className="text-sm flex items-center gap-2">
+                    <Volume2 className="h-4 w-4 text-accent" /> AI Voice Briefing
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="pb-4">
+                  <audio controls className="w-full h-10 filter invert dark:invert-0">
+                    <source src={audioUrl} type="audio/wav" />
+                    Your browser does not support the audio element.
+                  </audio>
+                </CardContent>
+              </Card>
+            )}
+
             <Card className="glass-card">
               <CardHeader>
                 <CardTitle className="text-base flex items-center gap-2">
@@ -65,7 +130,7 @@ export default function IncidentAnalysisPage() {
               <CardContent className="space-y-6">
                  {analysisSteps.map((step, idx) => (
                    <div key={idx} className="flex gap-4 relative">
-                      {idx !== analysisSteps.length - 1 && <div className="absolute left-[11px] top-6 w-[1px] h-[calc(100%-8px)] bg-border" />}
+                      {idx !== analysisSteps.length - 1 && <div className="absolute left-[11px] top-6 w-[1px] h-[calc(100%-8px)] bg-border/50" />}
                       <div className={`h-6 w-6 rounded-full flex items-center justify-center z-10 transition-all ${
                         step.status === 'completed' ? 'bg-green-500/20 text-green-500' : 
                         step.status === 'in-progress' ? 'bg-primary/20 text-primary animate-pulse' : 'bg-muted text-muted-foreground'
@@ -105,7 +170,6 @@ export default function IncidentAnalysisPage() {
             </Card>
           </div>
 
-          {/* Suggested Fix */}
           <div className="space-y-6">
             <Card className="glass-card border-primary/20">
               <CardHeader className="bg-primary/5">

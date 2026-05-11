@@ -1,3 +1,4 @@
+
 "use client"
 
 import * as React from 'react';
@@ -10,6 +11,7 @@ import {
   Settings,
   Zap,
   ShieldCheck,
+  Sparkles
 } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -43,7 +45,7 @@ export function AppSidebar() {
   const pathname = usePathname();
 
   return (
-    <Sidebar collapsible="icon" className="border-r border-border/50 bg-background/20 backdrop-blur-md">
+    <Sidebar collapsible="icon" className="border-r border-border/30 bg-background/20 backdrop-blur-md">
       <SidebarHeader className="p-4 flex flex-row items-center gap-2">
         <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary cyber-glow">
           <Zap className="h-5 w-5 text-white" />
@@ -89,7 +91,14 @@ export function AppSidebar() {
           </SidebarGroupContent>
         </SidebarGroup>
       </SidebarContent>
-      <SidebarFooter className="p-4 group-data-[collapsible=icon]:hidden">
+      <SidebarFooter className="p-4 group-data-[collapsible=icon]:hidden space-y-2">
+        <div className="flex items-center gap-2 rounded-lg border border-primary/20 p-2 bg-primary/5">
+          <Sparkles className="h-4 w-4 text-primary" />
+          <div className="flex flex-col">
+            <span className="text-xs font-bold text-primary">Gemini 2.5 Flash</span>
+            <span className="text-[9px] text-muted-foreground uppercase tracking-widest">Active Intelligence</span>
+          </div>
+        </div>
         <div className="flex items-center gap-2 rounded-lg border border-border/50 p-2 bg-muted/20">
           <ShieldCheck className="h-4 w-4 text-accent" />
           <div className="flex flex-col">
