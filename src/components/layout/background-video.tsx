@@ -17,7 +17,7 @@ export function BackgroundVideo() {
         className="video-background h-full w-full object-cover"
         poster={poster}
       >
-        <source src="/background-video.mp4" type="video/mp4" />
+        <source src="/home/bmm/Downloads/o.mp4" type="video/mp4" />
       </video>
       <div className="video-overlay" />
     </div>
