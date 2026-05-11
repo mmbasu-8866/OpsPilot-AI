@@ -1,3 +1,4 @@
+
 import React from 'react';
 import { AppSidebar } from '@/components/layout/app-sidebar';
 import { SidebarInset } from '@/components/ui/sidebar';
@@ -22,12 +23,12 @@ export default function SettingsPage() {
     <div className="flex min-h-screen">
       <AppSidebar />
       <SidebarInset className="bg-background">
-        <header className="flex h-16 shrink-0 items-center justify-between gap-2 px-6 border-b border-border/50">
+        <header className="flex h-16 shrink-0 items-center justify-between gap-2 px-6 border-b border-border/50 bg-background/20 backdrop-blur-md">
           <div className="flex items-center gap-2">
             <Settings className="h-5 w-5 text-primary" />
             <h1 className="font-headline text-xl font-semibold">Settings & Configuration</h1>
           </div>
-          <Button size="sm" className="bg-primary hover:bg-primary/90">
+          <Button size="sm" className="bg-primary hover:bg-primary/90 cyber-glow">
             <Save className="mr-2 h-4 w-4" /> Save Changes
           </Button>
         </header>
@@ -96,7 +97,11 @@ export default function SettingsPage() {
              <CardContent className="space-y-4">
                 <div className="space-y-2">
                    <Label>Slack Webhook URL</Label>
-                   <Input type="password" value="PLACEHOLDER_WEBHOOK_URL" className="bg-muted/30 border-white/5" />
+                   <Input 
+                     type="password" 
+                     placeholder="PLACEHOLDER_WEBHOOK_URL" 
+                     className="bg-muted/30 border-white/5" 
+                   />
                 </div>
                 <div className="flex items-center justify-between">
                    <div className="flex flex-col">
