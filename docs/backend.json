@@ -1,0 +1,46 @@
+
+{
+  "entities": {
+    "Incident": {
+      "title": "Incident",
+      "description": "Represents a system incident or anomaly detected by OpsPilot AI.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Unique identifier for the incident" },
+        "title": { "type": "string", "description": "Short summary of the issue" },
+        "severity": { "type": "string", "enum": ["CRITICAL", "HIGH", "MEDIUM", "LOW"] },
+        "status": { "type": "string", "enum": ["ANALYZING", "FIXING", "MONITORING", "RESOLVED"] },
+        "category": { "type": "string", "description": "System category like Kubernetes, DB, or Network" },
+        "detectedAt": { "type": "string", "format": "date-time" },
+        "aiConfidence": { "type": "number", "description": "Confidence score from the AI agent" },
+        "description": { "type": "string" },
+        "rootCause": { "type": "string" }
+      },
+      "required": ["title", "severity", "status", "category"]
+    },
+    "Log": {
+      "title": "Log",
+      "description": "A single entry from the cloud log stream.",
+      "type": "object",
+      "properties": {
+        "timestamp": { "type": "string", "format": "date-time" },
+        "level": { "type": "string", "enum": ["INFO", "WARN", "ERROR", "DEBUG"] },
+        "service": { "type": "string" },
+        "message": { "type": "string" }
+      }
+    }
+  },
+  "auth": {
+    "providers": ["google.com"]
+  },
+  "firestore": {
+    "/incidents/{incidentId}": {
+      "schema": "Incident",
+      "description": "Store for all tracked system incidents."
+    },
+    "/logs/{logId}": {
+      "schema": "Log",
+      "description": "Store for ingested system logs."
+    }
+  }
+}

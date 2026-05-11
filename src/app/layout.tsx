@@ -1,8 +1,10 @@
+
 import type {Metadata} from 'next';
 import './globals.css';
 import {SidebarProvider} from '@/components/ui/sidebar';
 import {Toaster} from '@/components/ui/toaster';
 import { BackgroundVideo } from '@/components/layout/background-video';
+import { FirebaseClientProvider } from '@/firebase';
 
 export const metadata: Metadata = {
   title: 'OpsPilot AI - Autonomous Cloud Incident Resolution',
@@ -24,11 +26,13 @@ export default function RootLayout({
         <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@400;500;600&display=swap" rel="stylesheet" />
       </head>
       <body className="font-body antialiased bg-background text-foreground relative min-h-screen">
-        <BackgroundVideo />
-        <SidebarProvider>
-          {children}
-          <Toaster />
-        </SidebarProvider>
+        <FirebaseClientProvider>
+          <BackgroundVideo />
+          <SidebarProvider>
+            {children}
+            <Toaster />
+          </SidebarProvider>
+        </FirebaseClientProvider>
       </body>
     </html>
   );
