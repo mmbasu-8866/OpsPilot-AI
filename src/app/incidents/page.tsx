@@ -1,3 +1,4 @@
+
 import React from 'react';
 import { AppSidebar } from '@/components/layout/app-sidebar';
 import { SidebarInset } from '@/components/ui/sidebar';
@@ -18,10 +19,10 @@ import { Input } from '@/components/ui/input';
 
 export default function IncidentsPage() {
   return (
-    <div className="flex min-h-screen">
+    <div className="flex min-h-screen bg-transparent">
       <AppSidebar />
-      <SidebarInset className="bg-background">
-        <header className="flex h-16 shrink-0 items-center justify-between gap-2 px-6 border-b border-border/50">
+      <SidebarInset className="bg-transparent">
+        <header className="flex h-16 shrink-0 items-center justify-between gap-2 px-6 border-b border-border/30 bg-background/20 backdrop-blur-md">
           <div className="flex items-center gap-2">
             <AlertTriangle className="h-5 w-5 text-primary" />
             <h1 className="font-headline text-xl font-semibold">Incident Management</h1>

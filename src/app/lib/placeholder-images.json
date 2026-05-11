@@ -1,0 +1,11 @@
+
+{
+  "placeholderImages": [
+    {
+      "id": "bg-poster",
+      "description": "Abstract technological background poster",
+      "imageUrl": "https://picsum.photos/seed/bg/1920/1080",
+      "imageHint": "tech background"
+    }
+  ]
+}

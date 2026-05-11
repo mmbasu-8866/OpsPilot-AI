@@ -1,3 +1,4 @@
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -72,7 +73,7 @@
     @apply border-border;
   }
   body {
-    @apply bg-background text-foreground transition-colors duration-300;
+    @apply bg-transparent text-foreground transition-colors duration-300;
   }
 }
 
@@ -93,7 +94,7 @@
 }
 
 .video-background {
-  @apply fixed inset-0 -z-50 w-full h-full object-cover opacity-40 dark:opacity-20 pointer-events-none;
+  @apply fixed inset-0 -z-50 w-full h-full object-cover opacity-60 dark:opacity-30 pointer-events-none;
 }
 
 .video-overlay {
