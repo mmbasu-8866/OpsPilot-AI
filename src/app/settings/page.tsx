@@ -99,7 +99,7 @@ export default function SettingsPage() {
                    <Label>Slack Webhook URL</Label>
                    <Input 
                      type="password" 
-                     placeholder="PLACEHOLDER_WEBHOOK_URL" 
+                     placeholder="Enter your Slack webhook URL here" 
                      className="bg-muted/30 border-white/5" 
                    />
                 </div>
