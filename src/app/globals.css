@@ -63,3 +63,20 @@
 .cyber-glow-accent {
   box-shadow: 0 0 15px -3px hsl(var(--accent) / 0.5);
 }
+
+.neural-grid {
+  background-image: radial-gradient(circle, hsl(var(--primary) / 0.15) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+@keyframes neural-flow {
+  0% { transform: translate(0, 0) scale(1); opacity: 0; }
+  20% { opacity: 0.5; }
+  50% { transform: translate(100px, 50px) scale(1.2); opacity: 0.8; }
+  80% { opacity: 0.5; }
+  100% { transform: translate(200px, 100px) scale(1); opacity: 0; }
+}
+
+.animate-neural-flow {
+  animation: neural-flow linear infinite;
+}

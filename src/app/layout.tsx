@@ -2,6 +2,7 @@ import type {Metadata} from 'next';
 import './globals.css';
 import {SidebarProvider} from '@/components/ui/sidebar';
 import {Toaster} from '@/components/ui/toaster';
+import { BackgroundAnimation } from '@/components/layout/background-animation';
 
 export const metadata: Metadata = {
   title: 'OpsPilot AI - Autonomous Cloud Incident Resolution',
@@ -22,7 +23,8 @@ export default function RootLayout({
         <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
         <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@400;500;600&display=swap" rel="stylesheet" />
       </head>
-      <body className="font-body antialiased bg-background text-foreground">
+      <body className="font-body antialiased bg-background text-foreground relative min-h-screen">
+        <BackgroundAnimation />
         <SidebarProvider>
           {children}
           <Toaster />
