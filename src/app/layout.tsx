@@ -4,6 +4,8 @@ import { SidebarProvider } from "@/components/ui/sidebar";
 import { Toaster } from "@/components/ui/toaster";
 import { BackgroundAnimation } from "@/components/layout/background-animation";
 import { FirebaseClientProvider } from "@/firebase";
+import { AuthGuard } from "@/components/auth/auth-guard";
+import { usePathname } from "next/navigation";
 
 export const metadata: Metadata = {
   title: "OpsPilot AI - Autonomous Cloud Incident Resolution",
@@ -33,12 +35,27 @@ export default function RootLayout({
       <body className="font-body antialiased bg-background text-foreground relative min-h-screen selection:bg-primary/30 selection:text-primary-foreground">
         <FirebaseClientProvider>
           <BackgroundAnimation />
-          <SidebarProvider defaultOpen={true}>
-            {children}
+          <AuthGuard>
+            <LayoutContent>{children}</LayoutContent>
             <Toaster />
-          </SidebarProvider>
+          </AuthGuard>
         </FirebaseClientProvider>
       </body>
     </html>
+  );
+}
+
+function LayoutContent({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname();
+  const isLoginPage = pathname === "/login";
+
+  if (isLoginPage) {
+    return <>{children}</>;
+  }
+
+  return (
+    <SidebarProvider defaultOpen={true}>
+      {children}
+    </SidebarProvider>
   );
 }
