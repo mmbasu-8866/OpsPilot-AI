@@ -1,13 +1,12 @@
+"use client";
 
-'use client';
-
-import { useEffect, useState } from 'react';
-import { 
-  Query, 
-  onSnapshot, 
-  QuerySnapshot, 
-  DocumentData 
-} from 'firebase/firestore';
+import { useEffect, useState } from "react";
+import {
+  Query,
+  onSnapshot,
+  QuerySnapshot,
+  DocumentData,
+} from "firebase/firestore";
 
 export function useCollection<T = DocumentData>(query: Query<T> | null) {
   const [data, setData] = useState<T[] | null>(null);
@@ -33,7 +32,7 @@ export function useCollection<T = DocumentData>(query: Query<T> | null) {
       (err) => {
         setError(err);
         setLoading(false);
-      }
+      },
     );
 
     return () => unsubscribe();

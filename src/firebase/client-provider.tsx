@@ -1,11 +1,14 @@
+"use client";
 
-'use client';
+import React, { useMemo } from "react";
+import { initializeFirebase } from "./index";
+import { FirebaseProvider } from "./provider";
 
-import React, { useMemo } from 'react';
-import { initializeFirebase } from './index';
-import { FirebaseProvider } from './provider';
-
-export function FirebaseClientProvider({ children }: { children: React.ReactNode }) {
+export function FirebaseClientProvider({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   const { app, db, auth } = useMemo(() => initializeFirebase(), []);
 
   return (

@@ -1,11 +1,13 @@
-"use client"
+"use client";
 
-import React from 'react';
-import { PlaceHolderImages } from '@/lib/placeholder-images';
+import React from "react";
+import { PlaceHolderImages } from "@/lib/placeholder-images";
 
 export function BackgroundVideo() {
-  const poster = PlaceHolderImages.find(img => img.id === 'bg-poster')?.imageUrl;
-  
+  const poster = PlaceHolderImages.find(
+    (img) => img.id === "bg-poster",
+  )?.imageUrl;
+
   return (
     <div className="fixed inset-0 -z-50 overflow-hidden">
       <video

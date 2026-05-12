@@ -1,4 +1,4 @@
-'use server';
+"use server";
 /**
  * @fileOverview This file implements a Genkit flow for generating AI-powered fix recommendations
  * and ready-to-run commands for SREs during incident review.
@@ -8,24 +8,22 @@
  * - GenerateFixRecommendationsOutput - The return type for the generateFixRecommendations function.
  */
 
-import { ai } from '@/ai/genkit';
-import { z } from 'genkit';
+import { ai } from "@/ai/genkit";
+import { z } from "genkit";
 
 const GenerateFixRecommendationsInputSchema = z.object({
   incidentDescription: z
     .string()
-    .describe('A brief description of the current incident.'),
-  rootCause: z
-    .string()
-    .describe('The identified root cause of the incident.'),
+    .describe("A brief description of the current incident."),
+  rootCause: z.string().describe("The identified root cause of the incident."),
   relatedLogs: z
     .string()
-    .describe('Relevant log snippets or full log data for context.'),
+    .describe("Relevant log snippets or full log data for context."),
   previousSimilarIncidents: z
     .array(z.string())
     .optional()
     .describe(
-      'Optional: Descriptions of similar past incidents for additional context and learning.'
+      "Optional: Descriptions of similar past incidents for additional context and learning.",
     ),
 });
 export type GenerateFixRecommendationsInput = z.infer<
@@ -35,26 +33,26 @@ export type GenerateFixRecommendationsInput = z.infer<
 const GenerateFixRecommendationsOutputSchema = z.object({
   suggestedFixes: z
     .string()
-    .describe('Detailed, actionable steps for resolving the incident.'),
+    .describe("Detailed, actionable steps for resolving the incident."),
   generatedCommands: z
     .array(z.string())
-    .describe('A list of ready-to-run command-line instructions.'),
+    .describe("A list of ready-to-run command-line instructions."),
   rollbackSteps: z
     .string()
-    .describe('Steps to revert the changes if the applied fix fails.'),
+    .describe("Steps to revert the changes if the applied fix fails."),
 });
 export type GenerateFixRecommendationsOutput = z.infer<
   typeof GenerateFixRecommendationsOutputSchema
 >;
 
 export async function generateFixRecommendations(
-  input: GenerateFixRecommendationsInput
+  input: GenerateFixRecommendationsInput,
 ): Promise<GenerateFixRecommendationsOutput> {
   return generateFixRecommendationsFlow(input);
 }
 
 const generateFixRecommendationsPrompt = ai.definePrompt({
-  name: 'generateFixRecommendationsPrompt',
+  name: "generateFixRecommendationsPrompt",
   input: { schema: GenerateFixRecommendationsInputSchema },
   output: { schema: GenerateFixRecommendationsOutputSchema },
   prompt: `You are an expert Site Reliability Engineer (SRE) and DevOps specialist.
@@ -86,12 +84,12 @@ Ensure the generated commands are accurate and directly executable. Be concise a
 
 const generateFixRecommendationsFlow = ai.defineFlow(
   {
-    name: 'generateFixRecommendationsFlow',
+    name: "generateFixRecommendationsFlow",
     inputSchema: GenerateFixRecommendationsInputSchema,
     outputSchema: GenerateFixRecommendationsOutputSchema,
   },
   async (input) => {
     const { output } = await generateFixRecommendationsPrompt(input);
     return output!;
-  }
+  },
 );

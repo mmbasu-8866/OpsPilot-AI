@@ -101,9 +101,17 @@
 }
 
 @keyframes neural-flow {
-  0% { transform: translateX(-100%) rotate(var(--tw-rotate)); opacity: 0; }
-  50% { opacity: 0.5; }
-  100% { transform: translateX(200%) rotate(var(--tw-rotate)); opacity: 0; }
+  0% {
+    transform: translateX(-100%) rotate(var(--tw-rotate));
+    opacity: 0;
+  }
+  50% {
+    opacity: 0.5;
+  }
+  100% {
+    transform: translateX(200%) rotate(var(--tw-rotate));
+    opacity: 0;
+  }
 }
 
 .animate-neural-flow {
@@ -111,6 +119,10 @@
 }
 
 .neural-grid {
-  background-image: radial-gradient(circle at 1px 1px, hsl(var(--primary) / 0.1) 1px, transparent 0);
+  background-image: radial-gradient(
+    circle at 1px 1px,
+    hsl(var(--primary) / 0.1) 1px,
+    transparent 0
+  );
   background-size: 40px 40px;
 }

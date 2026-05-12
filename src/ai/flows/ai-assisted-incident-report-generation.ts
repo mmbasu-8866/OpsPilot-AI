@@ -1,4 +1,4 @@
-'use server';
+"use server";
 /**
  * @fileOverview This file implements a Genkit flow for generating comprehensive incident reports.
  *
@@ -7,51 +7,57 @@
  * - IncidentReportOutput - The return type for the generateIncidentReport function.
  */
 
-import {ai} from '@/ai/genkit';
-import {z} from 'genkit';
+import { ai } from "@/ai/genkit";
+import { z } from "genkit";
 
 const IncidentReportInputSchema = z.object({
-  incidentId: z.string().describe('Unique identifier for the incident.'),
-  title: z.string().describe('A brief title for the incident.'),
-  description: z.string().describe('A detailed description of the incident.'),
-  rootCause: z.string().describe('The identified root cause of the incident.'),
+  incidentId: z.string().describe("Unique identifier for the incident."),
+  title: z.string().describe("A brief title for the incident."),
+  description: z.string().describe("A detailed description of the incident."),
+  rootCause: z.string().describe("The identified root cause of the incident."),
   resolutionSteps: z
     .string()
-    .describe('Detailed steps taken to resolve the incident.'),
+    .describe("Detailed steps taken to resolve the incident."),
   impactAnalysis: z
     .string()
-    .describe('Analysis of the impact on services or users.'),
+    .describe("Analysis of the impact on services or users."),
   timeline: z
     .array(z.string())
-    .describe('A chronological list of events related to the incident.'),
+    .describe("A chronological list of events related to the incident."),
   severity: z
-    .enum(['CRITICAL', 'HIGH', 'MEDIUM', 'LOW', 'INFORMATIONAL'])
-    .describe('The severity level of the incident.'),
-  detectionTime: z.string().describe('Timestamp when the incident was detected.'),
-  resolutionTime: z.string().describe('Timestamp when the incident was resolved.'),
+    .enum(["CRITICAL", "HIGH", "MEDIUM", "LOW", "INFORMATIONAL"])
+    .describe("The severity level of the incident."),
+  detectionTime: z
+    .string()
+    .describe("Timestamp when the incident was detected."),
+  resolutionTime: z
+    .string()
+    .describe("Timestamp when the incident was resolved."),
   aiConfidenceScore: z
     .number()
     .min(0)
     .max(100)
-    .describe('AI confidence score for the incident analysis.'),
+    .describe("AI confidence score for the incident analysis."),
 });
 export type IncidentReportInput = z.infer<typeof IncidentReportInputSchema>;
 
 const IncidentReportOutputSchema = z.object({
-  report: z.string().describe('The comprehensive incident report in Markdown format.'),
+  report: z
+    .string()
+    .describe("The comprehensive incident report in Markdown format."),
 });
 export type IncidentReportOutput = z.infer<typeof IncidentReportOutputSchema>;
 
 export async function generateIncidentReport(
-  input: IncidentReportInput
+  input: IncidentReportInput,
 ): Promise<IncidentReportOutput> {
   return incidentReportGenerationFlow(input);
 }
 
 const incidentReportPrompt = ai.definePrompt({
-  name: 'incidentReportPrompt',
-  input: {schema: IncidentReportInputSchema},
-  output: {schema: IncidentReportOutputSchema},
+  name: "incidentReportPrompt",
+  input: { schema: IncidentReportInputSchema },
+  output: { schema: IncidentReportOutputSchema },
   prompt: `You are an expert SRE and incident report writer. Your task is to generate a comprehensive and professional incident report based on the provided details.
 
 Structure the report with the following sections in Markdown format:
@@ -106,12 +112,12 @@ AI Confidence Score: {{{aiConfidenceScore}}}%.
 
 const incidentReportGenerationFlow = ai.defineFlow(
   {
-    name: 'incidentReportGenerationFlow',
+    name: "incidentReportGenerationFlow",
     inputSchema: IncidentReportInputSchema,
     outputSchema: IncidentReportOutputSchema,
   },
-  async input => {
-    const {output} = await incidentReportPrompt(input);
+  async (input) => {
+    const { output } = await incidentReportPrompt(input);
     return output!;
-  }
+  },
 );

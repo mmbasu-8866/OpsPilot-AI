@@ -1,35 +1,46 @@
-'use server';
+"use server";
 /**
  * @fileOverview A Genkit flow for handling the OpsPilot CLI chatbot interactions.
- * 
+ *
  * - opsAgentChat - A function that processes user CLI commands and returns AI responses.
  * - OpsAgentChatInput - Input schema for the chat.
  * - OpsAgentChatOutput - Output schema for the chat response.
  */
 
-import { ai } from '@/ai/genkit';
-import { z } from 'genkit';
+import { ai } from "@/ai/genkit";
+import { z } from "genkit";
 
 const OpsAgentChatInputSchema = z.object({
-  message: z.string().describe('The command or message entered by the user in the CLI.'),
-  history: z.array(z.object({
-    role: z.enum(['user', 'model', 'system']),
-    content: z.string(),
-  })).optional().describe('Previous message history for context.'),
+  message: z
+    .string()
+    .describe("The command or message entered by the user in the CLI."),
+  history: z
+    .array(
+      z.object({
+        role: z.enum(["user", "model", "system"]),
+        content: z.string(),
+      }),
+    )
+    .optional()
+    .describe("Previous message history for context."),
 });
 export type OpsAgentChatInput = z.infer<typeof OpsAgentChatInputSchema>;
 
 const OpsAgentChatOutputSchema = z.object({
-  response: z.string().describe('The AI-generated response in a CLI-style format.'),
+  response: z
+    .string()
+    .describe("The AI-generated response in a CLI-style format."),
 });
 export type OpsAgentChatOutput = z.infer<typeof OpsAgentChatOutputSchema>;
 
-export async function opsAgentChat(input: OpsAgentChatInput): Promise<OpsAgentChatOutput> {
+export async function opsAgentChat(
+  input: OpsAgentChatInput,
+): Promise<OpsAgentChatOutput> {
   return opsAgentChatFlow(input);
 }
 
 const opsAgentPrompt = ai.definePrompt({
-  name: 'opsAgentPrompt',
+  name: "opsAgentPrompt",
   input: { schema: OpsAgentChatInputSchema },
   output: { schema: OpsAgentChatOutputSchema },
   system: `You are OpsPilot AI, an expert SRE and Cloud Operations assistant. 
@@ -48,12 +59,20 @@ const opsAgentPrompt = ai.definePrompt({
 
 const opsAgentChatFlow = ai.defineFlow(
   {
-    name: 'opsAgentChatFlow',
+    name: "opsAgentChatFlow",
     inputSchema: OpsAgentChatInputSchema,
     outputSchema: OpsAgentChatOutputSchema,
   },
   async (input) => {
-    const { output } = await opsAgentPrompt(input);
+    const chat = ai.chat(opsAgentPrompt as any, {
+      history: input.history?.map((h) => ({
+        role: h.role as any,
+        content: [{ text: h.content }],
+      })),
+    } as any);
+
+    const { output } = await chat.send(input.message);
+
     return output!;
-  }
+  },
 );

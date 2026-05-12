@@ -1,9 +1,18 @@
-"use client"
+"use client";
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState } from "react";
 
 export function BackgroundAnimation() {
-  const [nodes, setNodes] = useState<{ id: number; top: string; left: string; delay: string; duration: string; rotate: string }[]>([]);
+  const [nodes, setNodes] = useState<
+    {
+      id: number;
+      top: string;
+      left: string;
+      delay: string;
+      duration: string;
+      rotate: string;
+    }[]
+  >([]);
 
   useEffect(() => {
     // Generate static nodes after hydration to avoid mismatch
@@ -13,7 +22,7 @@ export function BackgroundAnimation() {
       left: `${Math.random() * 100}%`,
       delay: `${Math.random() * 10}s`,
       duration: `${15 + Math.random() * 20}s`,
-      rotate: `${Math.random() * 360}deg`
+      rotate: `${Math.random() * 360}deg`,
     }));
     setNodes(newNodes);
   }, []);
@@ -22,7 +31,7 @@ export function BackgroundAnimation() {
     <div className="fixed inset-0 -z-20 overflow-hidden pointer-events-none">
       {/* Base Gradient */}
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,_hsl(var(--primary)/0.05)_0%,_transparent_70%)]" />
-      
+
       {/* Neural Grid Pattern */}
       <div className="absolute inset-0 neural-grid opacity-30" />
 
@@ -37,7 +46,7 @@ export function BackgroundAnimation() {
               left: node.left,
               animationDelay: node.delay,
               animationDuration: node.duration,
-              transform: `rotate(${node.rotate})`
+              transform: `rotate(${node.rotate})`,
             }}
           />
         ))}

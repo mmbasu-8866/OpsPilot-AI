@@ -1,9 +1,8 @@
+"use client";
 
-'use client';
-
-import { useEffect, useState } from 'react';
-import { User, onAuthStateChanged } from 'firebase/auth';
-import { useAuth } from '../provider';
+import { useEffect, useState } from "react";
+import { User, onAuthStateChanged } from "firebase/auth";
+import { useAuth } from "../provider";
 
 export function useUser() {
   const auth = useAuth();

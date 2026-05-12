@@ -1,32 +1,40 @@
+"use client";
 
-"use client"
-
-import React, { useState, useEffect, useRef } from 'react';
-import { Terminal, Send, ChevronRight } from 'lucide-react';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
-import { ScrollArea } from '@/components/ui/scroll-area';
-import { Button } from '@/components/ui/button';
-import { opsAgentChat } from '@/ai/flows/ops-agent-chat';
+import React, { useState, useEffect, useRef } from "react";
+import { Terminal, Send, ChevronRight } from "lucide-react";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { Button } from "@/components/ui/button";
+import { opsAgentChat } from "@/ai/flows/ops-agent-chat";
 
 interface LogEntry {
-  type: 'input' | 'output' | 'system';
+  type: "input" | "output" | "system";
   content: string;
   timestamp: Date;
+  role?: "user" | "model" | "system";
 }
 
 export function CLIChatbot() {
-  const [input, setInput] = useState('');
+  const [input, setInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [history, setHistory] = useState<LogEntry[]>([
-    { type: 'system', content: 'OpsPilot CLI v1.0.4 initialized.', timestamp: new Date() },
-    { type: 'system', content: 'Connected to Agent Mesh. Ready for commands.', timestamp: new Date() },
+    {
+      type: "system",
+      content: "OpsPilot CLI v1.0.4 initialized.",
+      timestamp: new Date(),
+    },
+    {
+      type: "system",
+      content: "Connected to Agent Mesh. Ready for commands.",
+      timestamp: new Date(),
+    },
   ]);
   const scrollRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (scrollRef.current) {
-      scrollRef.current.scrollIntoView({ behavior: 'smooth' });
+      scrollRef.current.scrollIntoView({ behavior: "smooth" });
     }
   }, [history]);
 
@@ -35,21 +43,55 @@ export function CLIChatbot() {
     if (!input.trim() || isLoading) return;
 
     const userCommand = input.trim();
-    setHistory(prev => [...prev, { type: 'input', content: userCommand, timestamp: new Date() }]);
-    setInput('');
+    const newEntry: LogEntry = {
+      type: "input",
+      role: "user",
+      content: userCommand,
+      timestamp: new Date(),
+    };
+
+    setHistory((prev) => [...prev, newEntry]);
+    setInput("");
     setIsLoading(true);
 
-    if (userCommand.toLowerCase() === 'clear') {
+    if (userCommand.toLowerCase() === "clear") {
       setHistory([]);
       setIsLoading(false);
       return;
     }
 
     try {
-      const response = await opsAgentChat({ message: userCommand });
-      setHistory(prev => [...prev, { type: 'output', content: response.response, timestamp: new Date() }]);
+      // Filter only user and model messages for the AI history
+      const aiHistory = history
+        .filter((entry) => entry.role === "user" || entry.role === "model")
+        .map((entry) => ({
+          role: entry.role!,
+          content: entry.content,
+        }));
+
+      const response = await opsAgentChat({
+        message: userCommand,
+        history: aiHistory,
+      });
+
+      setHistory((prev) => [
+        ...prev,
+        {
+          type: "output",
+          role: "model",
+          content: response.response,
+          timestamp: new Date(),
+        },
+      ]);
     } catch (error) {
-      setHistory(prev => [...prev, { type: 'output', content: 'COMMAND_ERROR: Connection to AI mesh lost. Please retry.', timestamp: new Date() }]);
+      setHistory((prev) => [
+        ...prev,
+        {
+          type: "output",
+          content: "COMMAND_ERROR: Connection to AI mesh lost. Please retry.",
+          timestamp: new Date(),
+        },
+      ]);
     } finally {
       setIsLoading(false);
     }
@@ -60,7 +102,9 @@ export function CLIChatbot() {
       <CardHeader className="py-4 border-b border-white/5 flex flex-row items-center justify-between">
         <div className="flex items-center gap-2">
           <Terminal className="h-4 w-4 text-primary" />
-          <CardTitle className="text-sm font-code tracking-tight">OPS_PILOT_TERMINAL</CardTitle>
+          <CardTitle className="text-sm font-code tracking-tight">
+            OPS_PILOT_TERMINAL
+          </CardTitle>
         </div>
         <div className="flex gap-1">
           <div className="h-2 w-2 rounded-full bg-red-500/50" />
@@ -76,15 +120,17 @@ export function CLIChatbot() {
                 <span className="text-muted-foreground opacity-50">
                   [{entry.timestamp.toLocaleTimeString([], { hour12: false })}]
                 </span>
-                {entry.type === 'input' && (
+                {entry.type === "input" && (
                   <span className="text-primary flex items-center gap-1">
                     <ChevronRight className="h-3 w-3" /> {entry.content}
                   </span>
                 )}
-                {entry.type === 'output' && (
-                  <span className="text-foreground/90 whitespace-pre-wrap">{entry.content}</span>
+                {entry.type === "output" && (
+                  <span className="text-foreground/90 whitespace-pre-wrap">
+                    {entry.content}
+                  </span>
                 )}
-                {entry.type === 'system' && (
+                {entry.type === "system" && (
                   <span className="text-accent italic">{entry.content}</span>
                 )}
               </div>
@@ -94,17 +140,19 @@ export function CLIChatbot() {
                 <span className="text-muted-foreground opacity-50">
                   [{new Date().toLocaleTimeString([], { hour12: false })}]
                 </span>
-                <span className="text-primary italic">Processing command...</span>
+                <span className="text-primary italic">
+                  Processing command...
+                </span>
               </div>
             )}
             <div ref={scrollRef} />
           </div>
         </ScrollArea>
-        
+
         <div className="p-4 border-t border-white/5 bg-black/40">
           <form onSubmit={handleCommand} className="flex items-center gap-2">
-            <span className="text-primary font-bold">{'>'}</span>
-            <Input 
+            <span className="text-primary font-bold">{">"}</span>
+            <Input
               value={input}
               onChange={(e) => setInput(e.target.value)}
               placeholder={isLoading ? "Agent thinking..." : "Enter command..."}
@@ -112,7 +160,13 @@ export function CLIChatbot() {
               disabled={isLoading}
               autoFocus
             />
-            <Button type="submit" size="icon" variant="ghost" className="h-6 w-6 text-primary hover:bg-primary/10" disabled={isLoading}>
+            <Button
+              type="submit"
+              size="icon"
+              variant="ghost"
+              className="h-6 w-6 text-primary hover:bg-primary/10"
+              disabled={isLoading}
+            >
               <Send className="h-3 w-3" />
             </Button>
           </form>
